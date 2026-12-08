@@ -1,5 +1,6 @@
 plugins { id 'com.android.application' }
 
+// Kalıcı imza: GitHub Secrets (EON_KEYSTORE_B64 / EON_KEYSTORE_PASS) tanımlıysa release derlenir
 def yapiNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
 def anahtarDosya = System.getenv('EON_KEYSTORE_FILE')
 

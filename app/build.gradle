@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+def yapiNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+def anahtarDosya = System.getenv('EON_KEYSTORE_FILE')
+
+android {
+    namespace 'com.ebra.eonmobil'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.ebra.eonmobil'
+        minSdk 24
+        targetSdk 34
+        versionCode yapiNo
+        versionName "1.0.${yapiNo}"
+    }
+    signingConfigs {
+        if (anahtarDosya) {
+            eon {
+                storeFile file(anahtarDosya)
+                storePassword System.getenv('EON_KEYSTORE_PASS')
+                keyAlias System.getenv('EON_KEY_ALIAS') ?: 'eon'
+                keyPassword System.getenv('EON_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (anahtarDosya) signingConfig signingConfigs.eon
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

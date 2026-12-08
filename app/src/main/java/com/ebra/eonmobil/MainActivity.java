@@ -198,7 +198,7 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         @JavascriptInterface public boolean uygulama() { return true; }
         @JavascriptInterface public String surum() { return Web.SURUM; }
         @JavascriptInterface public boolean telsizAcik() { return TelsizService.acikMi(); }
-        @JavascriptInterface public void telsizAc() { runOnUiThread(new Runnable() { @Override public void run() { telsizGoster(true); } }); }
+        @JavascriptInterface public void telsizAc() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(true); } }); }
         @JavascriptInterface public void telsizGoster() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(false); } }); }
         @JavascriptInterface public void telsizKapat() { runOnUiThread(new Runnable() { @Override public void run() { TelsizService.cik(MainActivity.this); } }); }
     }

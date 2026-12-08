@@ -182,7 +182,7 @@ public class TelsizService extends Service {
             } });
         }
 
-        @JavascriptInterface public void bildirim(final String baslik, final String metin) {
+        @JavascriptInterface public void bildirim(final String baslik, final String metin, final boolean acil) {
             ana.post(new Runnable() { @Override public void run() { mesajBildir(uyg, baslik, metin); } });
         }
     }

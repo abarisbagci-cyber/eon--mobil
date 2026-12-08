@@ -32,7 +32,7 @@ jobs:
           ls -la app/src/main/res/mipmap-xxxhdpi/
       - name: Derle
         env:
-          EON_KEYSTORE_B64: ${{ secrets.EON_KEYSTORE_B64 }}
+          EON_KEYSTORE_B64: ${{ secrets.EON_KEYSTORE_B64 || secrets.ON_KEYSTORE_B64 }}   # depoda ad 'ON_KEYSTORE_B64' olarak kayıtlı; ikisi de kabul edilir
           EON_KEYSTORE_PASS: ${{ secrets.EON_KEYSTORE_PASS }}
         run: |
           set +e

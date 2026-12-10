@@ -71,6 +71,10 @@ public class TelsizService extends Service {
 
     static boolean acikMi() { return acik; }
     static boolean hazirMi() { return gorunum != null; }
+    /** Bas-konuş: yandaki ses açma tuşu basılı tutulunca (MainActivity) — telsiz sayfasının kancalarını çağırır. */
+    static void ptt(boolean bas) {
+        if (gorunum != null) gorunum.evaluateJavascript(bas ? "window.__tlzPttBas&&window.__tlzPttBas()" : "window.__tlzPttBirak&&window.__tlzPttBirak()", null);
+    }
     static void dinleyiciAyarla(Dinleyici d) { dinleyici = d; }
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})

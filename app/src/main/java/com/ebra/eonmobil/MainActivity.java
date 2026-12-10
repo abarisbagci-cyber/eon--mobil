@@ -22,7 +22,13 @@ import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.TypedValue;
+import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -139,7 +145,7 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
     }
 
     @Override protected void onStart() { super.onStart(); onde = true; arkaGuncelle(); }
-    @Override protected void onStop() { onde = false; arkaGuncelle(); CookieManager.getInstance().flush(); super.onStop(); }
+    @Override protected void onStop() { pttBirak(); onde = false; arkaGuncelle(); CookieManager.getInstance().flush(); super.onStop(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
 
     @Override protected void onDestroy() {
@@ -222,6 +228,11 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         @JavascriptInterface public void telsizAc() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(true); } }); }
         @JavascriptInterface public void telsizGoster() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(false); } }); }
         @JavascriptInterface public boolean kisayolEkle() { return MainActivity.this.guvenlikKisayolu(); }
+        /** Ekran kapalıyken ses tuşuyla bas-konuş hizmeti (Erişilebilirlik) açık mı */
+        @JavascriptInterface public boolean tusAcik() { return TusServisi.acikMi(MainActivity.this); }
+        /** Erişilebilirlik ayarlarını açar: kullanıcı "EON Telsiz Tuşu"nu açar */
+        @JavascriptInterface public void tusAyari() { runOnUiThread(new Runnable() { @Override public void run() {
+            try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception e) { Toast.makeText(MainActivity.this, "Ayarlar açılamadı.", Toast.LENGTH_SHORT).show(); } } }); }
         @JavascriptInterface public void telsizKapat() { runOnUiThread(new Runnable() { @Override public void run() { TelsizService.cik(MainActivity.this); } }); }
     }
 
@@ -249,6 +260,57 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "Bu bağlantıyı açacak uygulama yok.", Toast.LENGTH_SHORT).show(); }
         catch (Throwable ignored) {}
+    }
+
+    // ── Bas-konuş: yandaki ses açma tuşu (uygulama açıkken) ─────────────────────────────────
+    // Kısa basış sesi açar; basılı tutunca (≥ 0,35 sn) telsizde konuşur, bırakınca konuşma biter.
+    // Telsiz kapalıysa ilk uzun basış telsizi açar.
+    private static final long PTT_GECIKME = 350;
+    private final Handler pttEl = new Handler(Looper.getMainLooper());
+    private boolean pttBekliyor = false, pttAktif = false;
+    private final Runnable pttBasla = new Runnable() {
+        @Override public void run() {
+            pttBekliyor = false;
+            if (!TelsizService.acikMi() || !TelsizService.hazirMi()) { telsizGoster(true); titre(60); return; }   // önce telsizi aç
+            pttAktif = true;
+            TelsizService.ptt(true);
+            titre(40);
+        }
+    };
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() != KeyEvent.KEYCODE_VOLUME_UP) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (e.getRepeatCount() == 0 && !pttBekliyor && !pttAktif) { pttBekliyor = true; pttEl.postDelayed(pttBasla, PTT_GECIKME); }
+            return true;
+        }
+        if (e.getAction() == KeyEvent.ACTION_UP) {
+            if (pttBekliyor) {   // kısa basış: normal ses açma
+                pttEl.removeCallbacks(pttBasla); pttBekliyor = false;
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) am.adjustSuggestedStreamVolume(AudioManager.ADJUST_RAISE, AudioManager.USE_DEFAULT_STREAM_TYPE, AudioManager.FLAG_SHOW_UI);
+            } else if (pttAktif) {
+                pttAktif = false;
+                TelsizService.ptt(false);
+                titre(25);
+            }
+            return true;
+        }
+        return true;
+    }
+
+    private void pttBirak() {
+        pttEl.removeCallbacks(pttBasla); pttBekliyor = false;
+        if (pttAktif) { pttAktif = false; TelsizService.ptt(false); }
+    }
+
+    private void titre(long ms) {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null) return;
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+            else v.vibrate(ms);
+        } catch (Exception ignored) { }
     }
 
     @Override public void onBackPressed() {

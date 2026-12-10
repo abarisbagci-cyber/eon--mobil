@@ -1,0 +1,6 @@
+sonuc=0
+tur=release
+yapi=10
+commit=0e973af03c880d213b8c7ea7da0fead46ebcff55
+tarih=2026-12-10T10:00:56Z
+ed108ef6c42bc0d963431dbf76678efad0db684955fa82bc15154ea000b62593  /tmp/cikti/EON.apk

@@ -3,6 +3,4 @@
     <string name="app_ad">EON</string>
     <string name="kisayol_guvenlik">Güvenlik</string>
     <string name="kisayol_guvenlik_uzun">Malzeme Giriş / Çıkış</string>
-    <string name="tus_servisi_ad">EON Telsiz Tuşu</string>
-    <string name="tus_servisi_aciklama">Telsiz açıkken telefonun yanındaki ses açma tuşunu basılı tutarak konuşmanızı sağlar; ekran kapalıyken de çalışır. Kısa basış sesi açar. Yalnız ses açma tuşunu dinler, ekrandaki hiçbir bilgiyi okumaz. Telsiz kapalıyken tuşlara karışmaz.</string>
 </resources>

@@ -205,6 +205,7 @@ public class TelsizService extends Service {
         if (EYLEM_CIK.equals(e)) {
             if (gorunum != null) gorunum.evaluateJavascript("window.__tlzKapat&&window.__tlzKapat()", null);
             acik = false;
+            SesTusu.bitir();
             if (dinleyici != null) dinleyici.telsizDurumu(false);
             stopForegroundUyumlu();
             stopSelf();
@@ -218,6 +219,7 @@ public class TelsizService extends Service {
         }
         onPlan();
         kilitAl();
+        SesTusu.baslat(this);   // ekran kapalıyken ses açma tuşuyla bas-konuş
         ana.removeCallbacks(tik);
         ana.postDelayed(tik, 1000);
         return START_NOT_STICKY;
@@ -266,6 +268,7 @@ public class TelsizService extends Service {
     }
 
     @Override public void onDestroy() {
+        SesTusu.bitir();
         ana.removeCallbacks(tik);
         try { if (uyanik != null && uyanik.isHeld()) uyanik.release(); } catch (Throwable ignored) {}
         try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Throwable ignored) {}

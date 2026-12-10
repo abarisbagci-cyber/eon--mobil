@@ -38,17 +38,6 @@
             <!-- Uygulama simgesine basılı tutunca: Güvenlik (malzeme giriş / çıkış) kısayolu -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
-        <!-- Ekran kapalıyken ses açma tuşuyla bas-konuş (kullanıcı Erişilebilirlik ayarından açar) -->
-        <service
-            android:name=".TusServisi"
-            android:label="@string/tus_servisi_ad"
-            android:exported="false"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/tus_servisi" />
-        </service>
         <service
             android:name=".TelsizService"
             android:exported="false"

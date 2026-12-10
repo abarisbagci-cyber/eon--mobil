@@ -145,6 +145,7 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
     }
 
     @Override protected void onStart() { super.onStart(); onde = true; arkaGuncelle(); }
+    @Override protected void onResume() { super.onResume(); Guncelleme.kontrol(this, false); }   // uygulama içi güncelleme
     @Override protected void onStop() { pttBirak(); onde = false; arkaGuncelle(); CookieManager.getInstance().flush(); super.onStop(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
 
@@ -229,6 +230,8 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         @JavascriptInterface public void telsizGoster() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(false); } }); }
         @JavascriptInterface public boolean kisayolEkle() { return MainActivity.this.guvenlikKisayolu(); }
         /** Ekran kapalıyken ses tuşuyla bas-konuş hizmeti (Erişilebilirlik) açık mı */
+        /** Elle güncelleme kontrolü (portal: window.EonApp.guncellemeKontrol()) */
+        @JavascriptInterface public void guncellemeKontrol() { runOnUiThread(new Runnable() { @Override public void run() { Guncelleme.kontrol(MainActivity.this, true); } }); }
         @JavascriptInterface public boolean tusAcik() { return TusServisi.acikMi(MainActivity.this); }
         /** Erişilebilirlik ayarlarını açar: kullanıcı "EON Telsiz Tuşu"nu açar */
         @JavascriptInterface public void tusAyari() { runOnUiThread(new Runnable() { @Override public void run() {

@@ -188,6 +188,7 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         t.requestFocus();
         arkaGuncelle();
         pilIzni();
+        tusOner();
     }
 
     void telsizGizle() {
@@ -234,8 +235,9 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         @JavascriptInterface public void guncellemeKontrol() { runOnUiThread(new Runnable() { @Override public void run() { Guncelleme.kontrol(MainActivity.this, true); } }); }
         @JavascriptInterface public boolean tusAcik() { return TusServisi.acikMi(MainActivity.this); }
         /** Erişilebilirlik ayarlarını açar: kullanıcı "EON Telsiz Tuşu"nu açar */
-        @JavascriptInterface public void tusAyari() { runOnUiThread(new Runnable() { @Override public void run() {
-            try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception e) { Toast.makeText(MainActivity.this, "Ayarlar açılamadı.", Toast.LENGTH_SHORT).show(); } } }); }
+        @JavascriptInterface public void tusAyari() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.tusAyariAc(); } }); }
+        /** Uygulama bilgisi (Android 13+: "Kısıtlanmış ayarlara izin ver" buradan) */
+        @JavascriptInterface public void uygulamaBilgisi() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.uygulamaBilgisiAc(); } }); }
         @JavascriptInterface public void telsizKapat() { runOnUiThread(new Runnable() { @Override public void run() { TelsizService.cik(MainActivity.this); } }); }
     }
 
@@ -265,6 +267,37 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         catch (Throwable ignored) {}
     }
 
+    // ── Ekran kapalıyken bas-konuş: Erişilebilirlik › EON Telsiz Tuşu ─────────────────────────
+    void tusAyariAc() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {   // doğrudan EON Telsiz Tuşu sayfası
+                Intent i = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS");
+                i.putExtra(Intent.EXTRA_COMPONENT_NAME, new android.content.ComponentName(this, TusServisi.class).flattenToString());
+                startActivity(i); return;
+            }
+        } catch (Exception ignored) { }
+        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception e) { Toast.makeText(this, "Ayarlar açılamadı.", Toast.LENGTH_SHORT).show(); }
+    }
+
+    void uygulamaBilgisiAc() {
+        try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
+    }
+
+    /** Telsiz ilk açıldığında (ve hizmet kapalıysa) bir kez: ekran kapalıyken ses tuşuyla konuşmayı açmayı önerir */
+    private void tusOner() {
+        if (TusServisi.acikMi(this)) return;
+        android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
+        if (p.getBoolean("tus_soruldu", false)) return;
+        p.edit().putBoolean("tus_soruldu", true).apply();
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("Ses tuşuyla konuşma")
+            .setMessage("Telsizde yandaki ses açma tuşunu basılı tutarak konuşabilirsiniz.\n\nEkran kapalıyken de çalışması için bir kez izin verin:\n1) \"Ayarı aç\"a dokunun ve EON Telsiz Tuşu'nu açın.\n2) Gri / kısıtlı görünürse: \"Uygulama bilgisi\" › sağ üstte ⋮ › \"Kısıtlanmış ayarlara izin ver\", sonra 1. adımı tekrarlayın.")
+            .setPositiveButton("Ayarı aç", (d, w) -> tusAyariAc())
+            .setNeutralButton("Uygulama bilgisi", (d, w) -> uygulamaBilgisiAc())
+            .setNegativeButton("Sonra", null)
+            .show();
+    }
+
     // ── Bas-konuş: yandaki ses açma tuşu (uygulama açıkken) ─────────────────────────────────
     // Kısa basış sesi açar; basılı tutunca (≥ 0,35 sn) telsizde konuşur, bırakınca konuşma biter.
     // Telsiz kapalıysa ilk uzun basış telsizi açar.
@@ -274,7 +307,11 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
     private final Runnable pttBasla = new Runnable() {
         @Override public void run() {
             pttBekliyor = false;
-            if (!TelsizService.acikMi() || !TelsizService.hazirMi()) { telsizGoster(true); titre(60); return; }   // önce telsizi aç
+            if (!TelsizService.acikMi() || !TelsizService.hazirMi()) {   // önce telsizi aç
+                telsizGoster(true); titre(60);
+                Toast.makeText(MainActivity.this, "Telsiz açıldı — konuşmak için ses tuşunu tekrar basılı tutun.", Toast.LENGTH_LONG).show();
+                return;
+            }
             pttAktif = true;
             TelsizService.ptt(true);
             titre(40);

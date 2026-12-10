@@ -9,6 +9,9 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -43,6 +46,7 @@ import java.util.ArrayList;
 /** EON: portal tam ekran WebView'de; telsiz ayrı, kalıcı bir katmanda (TelsizService). */
 public class MainActivity extends Activity implements TelsizService.Dinleyici {
     static final String EK_TELSIZ = "telsiz";
+    static final String EYLEM_GUVENLIK = "com.ebra.eonmobil.GUVENLIK";   // kısayol: Güvenlik kontrol noktası
     private static final int IST_IZIN_WEB = 11, IST_IZIN_KONUM = 12, IST_IZIN_TELSIZ = 13, IST_DOSYA = 21;
 
     private WebView web;
@@ -115,6 +119,23 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
 
     private void niyet(Intent i) {
         if (i != null && i.getBooleanExtra(EK_TELSIZ, false)) { i.removeExtra(EK_TELSIZ); telsizGoster(false); }
+        if (i != null && EYLEM_GUVENLIK.equals(i.getAction())) {   // Güvenlik kısayolu: doğrudan malzeme giriş / çıkış ekranı
+            i.setAction(Intent.ACTION_MAIN);
+            telsizGizle();
+            web.loadUrl(Web.KOK + Web.GUVENLIK_SAYFA);
+        }
+    }
+
+    /** Ana ekrana "Güvenlik" kısayolu ekler (Android 8+). Portal: window.EonApp.kisayolEkle() */
+    boolean guvenlikKisayolu() {
+        if (Build.VERSION.SDK_INT < 26) return false;
+        ShortcutManager sm = getSystemService(ShortcutManager.class);
+        if (sm == null || !sm.isRequestPinShortcutSupported()) return false;
+        Intent i = new Intent(this, MainActivity.class).setAction(EYLEM_GUVENLIK).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        ShortcutInfo k = new ShortcutInfo.Builder(this, "guvenlik_sabit")
+                .setShortLabel(getString(R.string.kisayol_guvenlik)).setLongLabel(getString(R.string.kisayol_guvenlik_uzun))
+                .setIcon(Icon.createWithResource(this, R.drawable.ic_kisayol_guvenlik)).setIntent(i).build();
+        return sm.requestPinShortcut(k, null);
     }
 
     @Override protected void onStart() { super.onStart(); onde = true; arkaGuncelle(); }
@@ -200,6 +221,7 @@ public class MainActivity extends Activity implements TelsizService.Dinleyici {
         @JavascriptInterface public boolean telsizAcik() { return TelsizService.acikMi(); }
         @JavascriptInterface public void telsizAc() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(true); } }); }
         @JavascriptInterface public void telsizGoster() { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.telsizGoster(false); } }); }
+        @JavascriptInterface public boolean kisayolEkle() { return MainActivity.this.guvenlikKisayolu(); }
         @JavascriptInterface public void telsizKapat() { runOnUiThread(new Runnable() { @Override public void run() { TelsizService.cik(MainActivity.this); } }); }
     }
 

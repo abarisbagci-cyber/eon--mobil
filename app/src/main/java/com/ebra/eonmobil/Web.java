@@ -11,6 +11,7 @@ final class Web {
     static final String ALAN = "ebraportal.com";
     static final String KOK = "https://ebraportal.com/";
     static final String TELSIZ_SAYFA = "telsiz_dashboard.php";
+    static final String GUVENLIK_SAYFA = "guvenlik_mobil.php";   // Güvenlik kontrol noktası (malzeme giriş / çıkış)
     static final String SURUM = BuildConfig.VERSION_NAME;
 
     private Web() {}

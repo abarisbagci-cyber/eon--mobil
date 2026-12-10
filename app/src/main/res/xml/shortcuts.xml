@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="guvenlik"
+        android:enabled="true"
+        android:icon="@drawable/ic_kisayol_guvenlik"
+        android:shortcutShortLabel="@string/kisayol_guvenlik"
+        android:shortcutLongLabel="@string/kisayol_guvenlik_uzun">
+        <intent
+            android:action="com.ebra.eonmobil.GUVENLIK"
+            android:targetPackage="com.ebra.eonmobil"
+            android:targetClass="com.ebra.eonmobil.MainActivity" />
+    </shortcut>
+</shortcuts>
